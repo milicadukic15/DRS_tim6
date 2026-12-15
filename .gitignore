@@ -1,0 +1,22 @@
+# Tajne (lozinke, kljucevi)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+instance/
+
+# Node
+node_modules/
+dist/
+
+# Slike koje korisnici uploaduju lokalno
+engine/uploads/
+
+# Editor i sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
