@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f6f7f9;
+  color: #1d2329;
+}
+
+.nav {
+  display: flex;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #1f4e79;
+}
+
+.nav a {
+  color: white;
+  text-decoration: none;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.error {
+  color: #b42318;
+}
