@@ -7,12 +7,13 @@ Svaki korak mora moci da se pokrene vise puta bez pravljenja duplikata.
 """
 from app import create_app
 from app.seeds.users import DEFAULT_PASSWORD, seed_users
+from app.seeds.role_requests import seed_role_requests
 
 STEPS = [
     ("Korisnici", seed_users),                      # A4 - Milica
     # ("Vrste riba", seed_fish_species),            # C1 - Jovana
     # ("Lokacije", seed_locations),                 # C2 - Jovana
-    # ("Zahtevi za ulogu autora", seed_role_requests),  # B3 - Nina
+    ("Zahtevi za ulogu autora", seed_role_requests),  # B3 - Nina
 ]
 
 app = create_app()

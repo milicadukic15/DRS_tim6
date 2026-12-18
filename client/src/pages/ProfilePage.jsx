@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { changePassword, updateProfile, uploadProfileImage } from '../api/profile'
 import FormField from '../components/FormField'
 import { ROLE_LABELS } from '../constants'
+import RoleRequestPanel from '../components/RoleRequestPanel'
 import { useAuth } from '../context/AuthContext'
 import { imageUrl } from '../utils/imageUrl'
 import { TODAY, validatePassword, validateProfile } from '../utils/userValidation'
@@ -191,6 +192,7 @@ export default function ProfilePage() {
     <div>
       <ProfileImage user={user} onUpdated={refreshUser} />
       {/* B3 (Nina): dugme "Postani autor" ide ovde, samo kad je user.role === 'angler' */}
+      <RoleRequestPanel />
       <ProfileForm user={user} onUpdated={refreshUser} />
       <PasswordForm />
     </div>
