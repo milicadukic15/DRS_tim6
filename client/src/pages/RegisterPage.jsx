@@ -74,7 +74,7 @@ export default function RegisterPage() {
       <div className="form">
         <h1>Nalog je napravljen</h1>
         <p className="success">Registracija je uspela. Sada možeš da se prijaviš.</p>
-        <Link to="/">Nazad na početnu</Link>
+        <Link to="/login">Idi na prijavu</Link>
       </div>
     )
   }

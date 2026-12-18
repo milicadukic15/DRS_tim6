@@ -7,6 +7,7 @@ body {
 
 .nav {
   display: flex;
+  align-items: center;
   gap: 16px;
   padding: 12px 24px;
   background: #1f4e79;
@@ -70,4 +71,18 @@ body {
 
 .success {
   color: #067647;
+}
+
+.nav-spacer {
+  flex: 1;
+}
+
+.nav-btn {
+  background: none;
+  border: 1px solid white;
+  border-radius: 6px;
+  color: white;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 14px;
 }
