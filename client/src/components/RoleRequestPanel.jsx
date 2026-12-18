@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoleRequest, getMyRoleRequest } from '../api/roleRequests'
 import { useAuth } from '../context/AuthContext'
 
-const formatDate = (iso) => new Date(iso).toLocaleString('sr-RS')
+const formatDate = (iso) => new Date(iso + 'Z').toLocaleString('sr-RS')
 
 // Deo stranice profila: "Postani autor" + status zahteva (B3).
 // Upotreba: <RoleRequestPanel /> u ProfilePage.jsx
