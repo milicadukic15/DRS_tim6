@@ -1,71 +1,27 @@
 import math
-import re
-from datetime import date
 
 from flask import Blueprint, current_app, jsonify, request
-from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, jwt_required
+from flask_jwt_extended import create_access_token, get_jwt, jwt_required
 
-from app.cache.token_blocklist import add_to_blocklist
 from app.cache.login_attempts import block_seconds_left, register_failure, reset_failures
+from app.cache.token_blocklist import add_to_blocklist
 from app.extensions import db
-from app.models.user import GENDERS, User
+from app.models.user import User
+from app.utils.auth import get_current_user, login_required
 from app.utils.errors import ApiError
-from app.utils.auth import admin_required, get_current_user, login_required, role_required
+from app.utils.user_validation import validate_password, validate_profile
 
 auth_bp = Blueprint("auth", __name__)
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-# polje: (naziv za poruku, najveca duzina)
-TEXT_FIELDS = {
-    "first_name": ("Ime", 50),
-    "last_name": ("Prezime", 50),
-    "country": ("Država", 60),
-    "street": ("Ulica", 100),
-    "street_number": ("Broj", 10),
-}
-
 
 def _validate_registration(data):
-    """Vraca (ocisceni podaci, greske po poljima)."""
-    errors = {}
-    clean = {}
-
-    for field, (label, max_len) in TEXT_FIELDS.items():
-        value = str(data.get(field) or "").strip()
-        if not value:
-            errors[field] = f"{label} je obavezno polje."
-        elif len(value) > max_len:
-            errors[field] = f"{label} može imati najviše {max_len} karaktera."
-        clean[field] = value
-
-    email = str(data.get("email") or "").strip().lower()
-    if not email:
-        errors["email"] = "Email je obavezno polje."
-    elif len(email) > 120 or not EMAIL_RE.match(email):
-        errors["email"] = "Email nije ispravan."
-    clean["email"] = email
-
+    """Licni podaci + lozinka. Vraca (ocisceni podaci, greske po poljima)."""
+    clean, errors = validate_profile(data)
     password = str(data.get("password") or "")
-    if len(password) < 8:
-        errors["password"] = "Lozinka mora imati najmanje 8 karaktera."
-    elif len(password.encode("utf-8")) > 72:
-        errors["password"] = "Lozinka je predugačka."
+    password_error = validate_password(password)
+    if password_error:
+        errors["password"] = password_error
     clean["password"] = password
-
-    try:
-        dob = date.fromisoformat(str(data.get("date_of_birth") or ""))
-        if dob >= date.today() or dob.year < 1900:
-            errors["date_of_birth"] = "Datum rođenja nije ispravan."
-        clean["date_of_birth"] = dob
-    except ValueError:
-        errors["date_of_birth"] = "Datum rođenja je obavezan (format GGGG-MM-DD)."
-
-    gender = data.get("gender")
-    if gender not in GENDERS:
-        errors["gender"] = "Pol mora biti 'male' ili 'female'."
-    clean["gender"] = gender
-
     return clean, errors
 
 
