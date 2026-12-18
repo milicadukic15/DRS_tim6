@@ -10,6 +10,7 @@ from app.cache.login_attempts import block_seconds_left, register_failure, reset
 from app.extensions import db
 from app.models.user import GENDERS, User
 from app.utils.errors import ApiError
+from app.utils.auth import admin_required, get_current_user, login_required, role_required
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -136,10 +137,7 @@ def logout():
 
 
 @auth_bp.get("/me")
-@jwt_required()
+@login_required
 def me():
     """Podaci o prijavljenom korisniku. Frontend ga zove kad se stranica osvezi."""
-    user = db.session.get(User, int(get_jwt_identity()))
-    if user is None:
-        raise ApiError("Korisnik ne postoji.", 404)
-    return jsonify(user.to_dict())
+    return jsonify(get_current_user().to_dict())
