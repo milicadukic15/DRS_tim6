@@ -9,7 +9,6 @@ import LocationsPage from './pages/LocationsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
-import SocketTestPage from './pages/SocketTestPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 
@@ -58,7 +57,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/socket-test" element={<SocketTestPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/locations" element={<LocationsPage />} />
           <Route

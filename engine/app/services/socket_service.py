@@ -10,14 +10,14 @@ Ostali koriste samo:  emit_to(room, event, data)
         emit_to(location_room(5), "new_catch", {...})
 
 Klijent salje JWT pri konekciji:  io(url, { auth: { token } })
-Dok A2 (prijava) nije spojen, SOCKETIO_REQUIRE_AUTH=0 i konekcija bez tokena je dozvoljena
-(bez soba korisnika). Cim A2 bude spojen, u .env se postavlja SOCKETIO_REQUIRE_AUTH=1.
+Konekcija bez ispravnog tokena se odbija (SOCKETIO_REQUIRE_AUTH=1).
 """
 from flask import current_app, request
 from flask_jwt_extended import decode_token
 from flask_socketio import emit, join_room, leave_room, rooms
 
 from app.extensions import socketio
+from app.cache.token_blocklist import is_blocked
 
 ADMIN_ROLE = "admin"
 
@@ -63,7 +63,8 @@ def handle_connect(auth):
         if claims.get("type") != "access":
             return False
         user_id, role = claims["sub"], claims.get("role")
-        # TODO (kad A2 bude spojen): odbiti token cija je jti na crnoj listi u Redis-u
+        if is_blocked(claims["jti"]):  # odjavljen token (A2) ne sme u sobe
+            return False
     elif current_app.config["SOCKETIO_REQUIRE_AUTH"]:
         return False
 
