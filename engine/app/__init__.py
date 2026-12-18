@@ -20,6 +20,9 @@ def create_app(config_class=Config):
     )
     CORS(app, resources={r"/api/*": {"origins": app.config["CLIENT_URL"]}})
 
+    from app.utils.jwt_handlers import register_jwt_handlers
+    register_jwt_handlers(jwt)
+
     # Modeli moraju biti uvezeni da bi ih Flask-Migrate video
     from app import models  # noqa: F401
 
