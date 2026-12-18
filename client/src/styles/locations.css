@@ -1,0 +1,221 @@
+/* C - Jovana: stilovi za stranice lokacija
+   (dve klase, npr. .btn.btn-secondary, jer se index.css ucitava posle ovog fajla) */
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.btn.btn-secondary {
+  background: white;
+  color: #1f4e79;
+  border: 1px solid #1f4e79;
+}
+
+.btn.btn-danger {
+  background: #b42318;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  background: white;
+  border: 1px solid #e3e7ec;
+  border-radius: 8px;
+}
+
+.filters .filters-search {
+  grid-column: 1 / -1;
+}
+
+.filters-flags {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filters-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.location-card {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid #e3e7ec;
+  border-radius: 8px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+
+.location-card:hover {
+  border-color: #1f4e79;
+}
+
+.location-card img,
+.location-card .no-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  background: #dde3ea;
+}
+
+.location-card .no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7785;
+}
+
+.location-card-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.location-card-body h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.muted {
+  color: #6b7785;
+  font-size: 14px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e8eef5;
+  color: #1f4e79;
+  font-size: 13px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.form.form-wide {
+  max-width: 640px;
+}
+
+.field textarea {
+  padding: 8px 10px;
+  border: 1px solid #c4cbd4;
+  border-radius: 6px;
+  font-size: 15px;
+  font-family: inherit;
+  min-height: 90px;
+  resize: vertical;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-row .field input,
+.form-row .field select {
+  min-width: 0;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #c4cbd4;
+  border-radius: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.checkbox-group label,
+.filters-flags label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.location-hero {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.detail-item {
+  background: white;
+  border: 1px solid #e3e7ec;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.detail-item .muted {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.detail-text {
+  white-space: pre-line;
+}
+
+.section {
+  margin-top: 24px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #e3e7ec;
+  border-radius: 8px;
+}
+
+.section h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
