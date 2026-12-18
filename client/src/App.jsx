@@ -3,6 +3,9 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import { ROLE_LABELS } from './constants'
 import { useAuth } from './context/AuthContext.jsx'
 import HomePage from './pages/HomePage.jsx'
+import LocationDetailPage from './pages/LocationDetailPage.jsx'
+import LocationFormPage from './pages/LocationFormPage.jsx'
+import LocationsPage from './pages/LocationsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -21,6 +24,7 @@ function Nav() {
   return (
     <nav className="nav">
       <Link to="/">Početna</Link>
+      <Link to="/locations">Lokacije</Link>
       <span className="nav-spacer" />
       {user ? (
         <>
@@ -54,6 +58,24 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/socket-test" element={<SocketTestPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/locations" element={<LocationsPage />} />
+          <Route
+            path="/locations/new"
+            element={
+              <ProtectedRoute roles={['author']}>
+                <LocationFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/locations/:id" element={<LocationDetailPage />} />
+          <Route
+            path="/locations/:id/edit"
+            element={
+              <ProtectedRoute>
+                <LocationFormPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/profile"
             element={
