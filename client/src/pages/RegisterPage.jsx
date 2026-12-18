@@ -42,7 +42,8 @@ export default function RegisterPage() {
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) return
 
-    const { password_confirm: _confirm, ...payload } = form // eslint: _ znaci "namerno se ne koristi"
+    const payload = { ...form }
+    delete payload.password_confirm
     setLoading(true)
     try {
       await register(payload)
