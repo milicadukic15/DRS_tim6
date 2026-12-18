@@ -86,3 +86,39 @@ body {
   cursor: pointer;
   font-size: 14px;
 }
+
+.section {
+  margin-top: 32px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.profile-header h1 {
+  margin: 0 0 4px;
+}
+
+.avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #dfe7f0;
+  color: #1f4e79;
+  font-size: 36px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-secondary {
+  display: inline-block;
+  background: white;
+  color: #1f4e79;
+  border: 1px solid #1f4e79;
+}
