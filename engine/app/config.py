@@ -26,3 +26,6 @@ class Config:
     )
 
     CLIENT_URL = os.getenv("CLIENT_URL", "http://localhost:5173")
+
+    LOGIN_MAX_ATTEMPTS = int(os.getenv("LOGIN_MAX_ATTEMPTS", "3"))
+    LOGIN_BLOCK_MINUTES = int(os.getenv("LOGIN_BLOCK_MINUTES", "15"))
