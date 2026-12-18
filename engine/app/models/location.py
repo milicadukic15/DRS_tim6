@@ -66,6 +66,9 @@ class Location(db.Model):
         onupdate=db.func.now(),
     )
 
+    # Autor lokacije (None kad je autor obrisan)
+    author = db.relationship("User", lazy="joined")
+
     # Ciljne ribe: location.species je lista FishSpecies objekata
     species = db.relationship(
         "FishSpecies",
@@ -78,6 +81,15 @@ class Location(db.Model):
         return {
             "id": self.id,
             "author_id": self.author_id,
+            "author": (
+                {
+                    "id": self.author.id,
+                    "first_name": self.author.first_name,
+                    "last_name": self.author.last_name,
+                }
+                if self.author
+                else None
+            ),
             "name": self.name,
             "latitude": float(self.latitude) if self.latitude is not None else None,
             "longitude": float(self.longitude) if self.longitude is not None else None,
