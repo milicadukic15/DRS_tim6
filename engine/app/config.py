@@ -26,3 +26,7 @@ class Config:
     )
 
     CLIENT_URL = os.getenv("CLIENT_URL", "http://localhost:5173")
+    
+    # WebSocket (B1)
+    SOCKETIO_ASYNC_MODE = os.getenv("SOCKETIO_ASYNC_MODE", "threading")
+    SOCKETIO_REQUIRE_AUTH = os.getenv("SOCKETIO_REQUIRE_AUTH", "0") == "1"

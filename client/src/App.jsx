@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import SocketTestPage from './pages/SocketTestPage.jsx'
 
 // Svaka celina dodaje svoje rute ovde, npr:
 //   <Route path="/login" element={<LoginPage />} />                (A - Milica)
@@ -14,6 +15,7 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/socket-test" element={<SocketTestPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
