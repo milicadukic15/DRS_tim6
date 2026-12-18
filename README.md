@@ -68,7 +68,22 @@ U VS Code-u: **Ctrl+Shift+P → Python: Select Interpreter** → izaberi onaj sa
 
 Provera: http://localhost:5000/api/health treba da vrati `"database": "ok"`, `"redis": "ok"`.
 
-**Client** (u drugom terminalu, dugme **+**)
+**Client** (u drugom terminalu)
+
+**Test podaci**
+
+```
+cd engine
+py -3.12 -m pipenv run python seed.py
+```
+
+| Email | Uloga |
+| --- | --- |
+| admin@drs.com | admin |
+| autor1@drs.com, autor2@drs.com | autor |
+| ribolovac1@drs.com, ribolovac2@drs.com, ribolovac3@drs.com | ribolovac |
+
+Lozinka za sve naloge: `lozinka123`. Komanda može da se pokrene više puta – ne pravi duplikate.
 
 U `client/` napravi `.env` sa istim sadržajem kao `client/.env.example`, pa:
 
