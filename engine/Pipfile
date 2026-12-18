@@ -14,6 +14,8 @@ pymysql = "*"
 cryptography = "*"
 python-dotenv = "*"
 bcrypt = "*"
+flask-socketio = "*"
+simple-websocket = "*"
 
 [dev-packages]
 
