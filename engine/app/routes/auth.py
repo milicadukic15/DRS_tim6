@@ -1,8 +1,11 @@
+import math
 import re
 from datetime import date
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
+from flask_jwt_extended import create_access_token
 
+from app.cache.login_attempts import block_seconds_left, register_failure, reset_failures
 from app.extensions import db
 from app.models.user import GENDERS, User
 from app.utils.errors import ApiError
@@ -85,3 +88,40 @@ def register():
     db.session.commit()
 
     return jsonify(user.to_dict()), 201
+
+@auth_bp.post("/login")
+def login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email") or "").strip().lower()
+    password = str(data.get("password") or "")
+    if not email or not password:
+        raise ApiError("Email i lozinka su obavezni.", 400)
+
+    seconds = block_seconds_left(email)
+    if seconds:
+        minutes = math.ceil(seconds / 60)
+        raise ApiError(
+            f"Previše neuspešnih pokušaja. Pokušaj ponovo za {minutes} min.", 429
+        )
+
+    user = User.query.filter_by(email=email).first()
+    password_ok = (
+        user is not None
+        and len(password.encode("utf-8")) <= 72
+        and user.check_password(password)
+    )
+
+    if not password_ok:
+        left = register_failure(email)
+        if left == 0:
+            minutes = current_app.config["LOGIN_BLOCK_MINUTES"]
+            raise ApiError(
+                f"Previše neuspešnih pokušaja. Pristup je blokiran na {minutes} min.", 429
+            )
+        raise ApiError(f"Pogrešan email ili lozinka. Preostalo pokušaja: {left}.", 401)
+
+    reset_failures(email)
+    token = create_access_token(
+        identity=str(user.id), additional_claims={"role": user.role}
+    )
+    return jsonify({"access_token": token, "user": user.to_dict()})
