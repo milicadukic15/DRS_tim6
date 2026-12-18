@@ -34,6 +34,14 @@ class Config:
     # Slike (A5): engine/uploads/
     UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads"))
     MAX_CONTENT_LENGTH = 6 * 1024 * 1024  # najveci zahtev (slika do 5 MB + ostala polja)
+        # Mejl (B2). Ako MAIL_SERVER nije podesen, mejlovi se samo ispisuju u konzolu.
+    MAIL_SERVER = os.getenv("MAIL_SERVER", "")
+    MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "1") == "1"
+    MAIL_USE_SSL = os.getenv("MAIL_USE_SSL", "0") == "1"
+    MAIL_FROM = os.getenv("MAIL_FROM", "")
 
     LOGIN_MAX_ATTEMPTS = int(os.getenv("LOGIN_MAX_ATTEMPTS", "3"))
     LOGIN_BLOCK_MINUTES = int(os.getenv("LOGIN_BLOCK_MINUTES", "15"))
