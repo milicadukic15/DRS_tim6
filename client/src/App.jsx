@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import SocketTestPage from './pages/SocketTestPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 
 function Nav() {
@@ -51,6 +52,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/socket-test" element={<SocketTestPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/profile"
