@@ -1,8 +1,12 @@
 """Svaka celina ima svoj Blueprint sa prefiksom /api/<celina>."""
 from app.routes.auth import auth_bp
 from app.routes.health import health_bp
+from app.routes.profile import profile_bp
+from app.routes.uploads import uploads_bp
 
 
 def register_blueprints(app):
     app.register_blueprint(health_bp, url_prefix="/api/health")
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    app.register_blueprint(profile_bp, url_prefix="/api/profile")
+    app.register_blueprint(uploads_bp, url_prefix="/uploads")

@@ -25,6 +25,8 @@ def register_error_handlers(app):
 
     @app.errorhandler(HTTPException)
     def handle_http_error(e):
+        if e.code == 413:
+            return jsonify({"error": "Fajl je prevelik (najviše 5 MB)."}), 413
         return jsonify({"error": e.description}), e.code
 
     @app.errorhandler(Exception)
