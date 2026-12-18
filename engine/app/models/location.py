@@ -33,7 +33,7 @@ class Location(db.Model):
     # NULL kad je autor obrisan (lokacija ostaje)
     author_id = db.Column(
         db.Integer,
-        db.ForeignKey("user.id", ondelete="SET NULL"),
+        db.ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
         index=True,
     )
