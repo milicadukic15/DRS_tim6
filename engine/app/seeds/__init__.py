@@ -1,0 +1,1 @@
+"""Seed funkcije po celinama. Zajednička seed komanda (A4) ih poziva redom."""
