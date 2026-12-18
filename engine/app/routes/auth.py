@@ -3,8 +3,9 @@ import re
 from datetime import date
 
 from flask import Blueprint, current_app, jsonify, request
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, jwt_required
 
+from app.cache.token_blocklist import add_to_blocklist
 from app.cache.login_attempts import block_seconds_left, register_failure, reset_failures
 from app.extensions import db
 from app.models.user import GENDERS, User
@@ -125,3 +126,20 @@ def login():
         identity=str(user.id), additional_claims={"role": user.role}
     )
     return jsonify({"access_token": token, "user": user.to_dict()})
+
+@auth_bp.post("/logout")
+@jwt_required()
+def logout():
+    claims = get_jwt()
+    add_to_blocklist(claims["jti"], claims["exp"])
+    return jsonify({"message": "Uspešno si se odjavila."})
+
+
+@auth_bp.get("/me")
+@jwt_required()
+def me():
+    """Podaci o prijavljenom korisniku. Frontend ga zove kad se stranica osvezi."""
+    user = db.session.get(User, int(get_jwt_identity()))
+    if user is None:
+        raise ApiError("Korisnik ne postoji.", 404)
+    return jsonify(user.to_dict())
