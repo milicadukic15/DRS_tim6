@@ -5,6 +5,7 @@ import RatingFavorite from '../components/RatingFavorite'
 import { useAuth } from '../context/AuthContext'
 import CommentsSection from '../components/CommentsSection'
 import { DIFFICULTIES, FLAGS, SEASONS, TIMES_OF_DAY, WATER_TYPES } from '../locationOptions'
+import { imageUrl } from '../utils/imageUrl'
 import '../styles/locations.css'
 
 function Detail({ label, children }) {
@@ -76,7 +77,7 @@ export default function LocationDetailPage() {
         {' · '}objavljeno {new Date(location.created_at).toLocaleDateString('sr-RS')}
       </p>
 
-      {location.image_url && <img className="location-hero" src={location.image_url} alt={location.name} />}
+      {location.image_url && <img className="location-hero" src={imageUrl(location.image_url)} alt={location.name} />}
 
       <div className="detail-grid">
         <Detail label="Tip vode">{WATER_TYPES[location.water_type]}</Detail>
