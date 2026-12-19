@@ -14,6 +14,10 @@ export default function LocationCard({ location }) {
         <h3>{location.name}</h3>
         <span className="muted">
           {WATER_TYPES[location.water_type]} · {DIFFICULTIES[location.difficulty]}
+          {' · '}
+          {location.avg_rating
+            ? `★ ${location.avg_rating.toFixed(1)} (${location.ratings_count})`
+            : 'bez ocena'}
         </span>
         <div className="tags">
           {location.species.map((s) => (

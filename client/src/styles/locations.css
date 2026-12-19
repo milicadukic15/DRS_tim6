@@ -219,3 +219,57 @@
   margin-top: 0;
   font-size: 20px;
 }
+
+/* C4: ocene i omiljene */
+
+.rating-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rating-big {
+  font-size: 40px;
+  font-weight: 700;
+  color: #1f4e79;
+}
+
+.rating-mine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  font-size: 24px;
+  line-height: 1;
+  color: #c4cbd4;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.stars-static .star {
+  font-size: 18px;
+}
+
+button.star {
+  cursor: pointer;
+  font-size: 30px;
+}
+
+.star.on {
+  color: #f5a524;
+}

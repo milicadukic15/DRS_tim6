@@ -4,3 +4,5 @@ from app.models.user import User  # noqa: F401  (A - Milica)
 # C - Jovana
 from app.models.fish_species import FishSpecies  # noqa: F401
 from app.models.location import Location, location_fish  # noqa: F401
+from app.models.rating import Rating  # noqa: F401
+from app.models.favorite import Favorite  # noqa: F401

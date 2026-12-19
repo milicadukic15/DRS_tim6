@@ -2,6 +2,7 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import { ROLE_LABELS } from './constants'
 import { useAuth } from './context/AuthContext.jsx'
+import FavoritesPage from './pages/FavoritesPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LocationDetailPage from './pages/LocationDetailPage.jsx'
 import LocationFormPage from './pages/LocationFormPage.jsx'
@@ -25,6 +26,7 @@ function Nav() {
     <nav className="nav">
       <Link to="/">Početna</Link>
       <Link to="/locations">Lokacije</Link>
+      {user && <Link to="/favorites">Moje omiljene</Link>}
       <span className="nav-spacer" />
       {user ? (
         <>
@@ -73,6 +75,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <LocationFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <ProtectedRoute>
+                <FavoritesPage />
               </ProtectedRoute>
             }
           />
