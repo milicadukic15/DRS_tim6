@@ -29,7 +29,7 @@ class Config:
     
     # WebSocket (B1)
     SOCKETIO_ASYNC_MODE = os.getenv("SOCKETIO_ASYNC_MODE", "threading")
-    SOCKETIO_REQUIRE_AUTH = os.getenv("SOCKETIO_REQUIRE_AUTH", "0") == "1"
+    SOCKETIO_REQUIRE_AUTH = os.getenv("SOCKETIO_REQUIRE_AUTH", "1") == "1"
 
     # Slike (A5): engine/uploads/
     UPLOAD_FOLDER = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads"))

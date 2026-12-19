@@ -10,8 +10,8 @@ import LocationsPage from './pages/LocationsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
-import SocketTestPage from './pages/SocketTestPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 
 function Nav() {
   const { user, logout } = useAuth()
@@ -27,6 +27,7 @@ function Nav() {
       <Link to="/">Početna</Link>
       <Link to="/locations">Lokacije</Link>
       {user && <Link to="/favorites">Moje omiljene</Link>}
+      {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
       <span className="nav-spacer" />
       {user ? (
         <>
@@ -58,7 +59,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/socket-test" element={<SocketTestPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/locations" element={<LocationsPage />} />
           <Route
@@ -91,6 +91,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminPage />
               </ProtectedRoute>
             }
           />

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { deleteLocation, getLocation } from '../api/locations'
 import RatingFavorite from '../components/RatingFavorite'
 import { useAuth } from '../context/AuthContext'
+import CommentsSection from '../components/CommentsSection'
 import { DIFFICULTIES, FLAGS, SEASONS, TIMES_OF_DAY, WATER_TYPES } from '../locationOptions'
 import '../styles/locations.css'
 
@@ -122,11 +123,7 @@ export default function LocationDetailPage() {
         <p className="muted">Uskoro.</p>
       </section>
 
-      {/* A7 (Milica): <CommentSection locationId={location.id} /> */}
-      <section className="section" id="comments">
-        <h2>Komentari</h2>
-        <p className="muted">Uskoro.</p>
-      </section>
+      <CommentsSection locationId={location.id} />
     </div>
   )
 }

@@ -1,27 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { register } from '../api/auth'
+import { TODAY, validatePassword, validateProfile } from '../utils/userValidation'
 
 const EMPTY = {
   first_name: '', last_name: '', email: '', password: '', password_confirm: '',
   date_of_birth: '', gender: '', country: '', street: '', street_number: '',
 }
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-const TODAY = new Date().toISOString().slice(0, 10)
 
-// Ista pravila kao na serveru (spec trazi validaciju na obe strane)
 function validate(f) {
-  const e = {}
-  if (!f.first_name.trim()) e.first_name = 'Ime je obavezno polje.'
-  if (!f.last_name.trim()) e.last_name = 'Prezime je obavezno polje.'
-  if (!EMAIL_RE.test(f.email.trim())) e.email = 'Email nije ispravan.'
-  if (f.password.length < 8) e.password = 'Lozinka mora imati najmanje 8 karaktera.'
+  const e = validateProfile(f)
+  const passwordError = validatePassword(f.password)
+  if (passwordError) e.password = passwordError
   if (f.password !== f.password_confirm) e.password_confirm = 'Lozinke se ne poklapaju.'
-  if (!f.date_of_birth || f.date_of_birth >= TODAY) e.date_of_birth = 'Datum rođenja nije ispravan.'
-  if (!['male', 'female'].includes(f.gender)) e.gender = 'Izaberi pol.'
-  if (!f.country.trim()) e.country = 'Država je obavezno polje.'
-  if (!f.street.trim()) e.street = 'Ulica je obavezno polje.'
-  if (!f.street_number.trim()) e.street_number = 'Broj je obavezno polje.'
   return e
 }
 
@@ -51,7 +42,8 @@ export default function RegisterPage() {
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) return
 
-    const { password_confirm, ...payload } = form
+    const payload = { ...form }
+    delete payload.password_confirm
     setLoading(true)
     try {
       await register(payload)
