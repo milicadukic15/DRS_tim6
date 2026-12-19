@@ -1,18 +1,34 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { createLocation, getFishSpecies, getLocation, updateLocation } from '../api/locations'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import {
+  createLocation,
+  getFishSpecies,
+  getLocation,
+  updateLocation,
+  uploadLocationImage,
+} from '../api/locations'
 import { useAuth } from '../context/AuthContext'
 import { DIFFICULTIES, FLAGS, SEASONS, TIMES_OF_DAY, WATER_TYPES } from '../locationOptions'
+import { imageUrl } from '../utils/imageUrl'
 import '../styles/locations.css'
 
 const EMPTY = {
   name: '', latitude: '', longitude: '', water_type: '', season: '', time_of_day: '',
   trip_duration: '', difficulty: '', recommended_anglers: '', equipment: '', technique: '',
-  image_url: '', night_fishing: false, is_free: false, kid_friendly: false,
+  night_fishing: false, is_free: false, kid_friendly: false,
   permit_required: false, species_ids: [],
 }
 
-const URL_RE = /^https?:\/\/\S+$/
+// Ista pravila kao servis za slike na serveru (A5)
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_IMAGE_MB = 5
+
+function validateImage(file, required) {
+  if (!file) return required ? 'Izaberi sliku lokacije.' : null
+  if (!IMAGE_TYPES.includes(file.type)) return 'Dozvoljeni formati: JPG, PNG, WEBP.'
+  if (file.size > MAX_IMAGE_MB * 1024 * 1024) return `Najveća dozvoljena veličina je ${MAX_IMAGE_MB} MB.`
+  return null
+}
 
 // Ista pravila kao na serveru (spec trazi validaciju na obe strane)
 function validate(f) {
@@ -43,9 +59,6 @@ function validate(f) {
 
   if (!f.equipment.trim()) e.equipment = 'Oprema i mamci su obavezno polje.'
   if (!f.technique.trim()) e.technique = 'Tehnika ribolova je obavezno polje.'
-  if (f.image_url.trim() && !URL_RE.test(f.image_url.trim())) {
-    e.image_url = 'Slika mora biti ispravan link (http:// ili https://).'
-  }
   if (f.species_ids.length === 0) e.species_ids = 'Izaberi bar jednu ciljnu ribu.'
   return e
 }
@@ -61,7 +74,6 @@ function toPayload(f) {
     recommended_anglers: Number(f.recommended_anglers),
     equipment: f.equipment.trim(),
     technique: f.technique.trim(),
-    image_url: f.image_url.trim(),
   }
 }
 
@@ -72,7 +84,6 @@ function fromLocation(loc) {
   form.latitude = String(loc.latitude)
   form.longitude = String(loc.longitude)
   form.recommended_anglers = String(loc.recommended_anglers)
-  form.image_url = loc.image_url || ''
   form.species_ids = loc.species.map((s) => s.id)
   return form
 }
@@ -87,11 +98,16 @@ export default function LocationFormPage() {
   const isEdit = Boolean(id)
   const { user } = useAuth()
   const navigate = useNavigate()
+  const routerLocation = useLocation()
 
   const [form, setForm] = useState(EMPTY)
+  const [imageFile, setImageFile] = useState(null)
+  const [imagePreview, setImagePreview] = useState(null) // nova izabrana slika
+  const [currentImage, setCurrentImage] = useState(null) // slika koju lokacija vec ima
   const [species, setSpecies] = useState([])
   const [errors, setErrors] = useState({})
-  const [formError, setFormError] = useState('')
+  // Poruka sa prethodne stranice, npr. kad je lokacija sacuvana a slika nije
+  const [formError, setFormError] = useState(routerLocation.state?.message || '')
   const [loading, setLoading] = useState(isEdit)
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -109,6 +125,7 @@ export default function LocationFormPage() {
           return
         }
         setForm(fromLocation(loc))
+        setCurrentImage(loc.image_url)
       })
       .catch((err) => setLoadError(err.response?.data?.error || 'Lokacija nije pronađena.'))
       .finally(() => setLoading(false))
@@ -117,6 +134,25 @@ export default function LocationFormPage() {
   const onChange = (e) => {
     const { name, value, type, checked } = e.target
     setForm({ ...form, [name]: type === 'checkbox' ? checked : value })
+  }
+
+  // Pregled izabrane slike pre slanja; stari pregled se oslobadja iz memorije
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview(null)
+      return undefined
+    }
+    const url = URL.createObjectURL(imageFile)
+    setImagePreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [imageFile])
+
+  const onImageChange = (e) => {
+    const file = e.target.files[0] || null
+    const imageError = validateImage(file, false)
+    setErrors({ ...errors, image: imageError || undefined })
+    setImageFile(imageError ? null : file)
+    if (imageError) e.target.value = ''
   }
 
   const toggleSpecies = (speciesId) => {
@@ -130,6 +166,8 @@ export default function LocationFormPage() {
     e.preventDefault()
     setFormError('')
     const clientErrors = validate(form)
+    const imageError = validateImage(imageFile, !isEdit && !currentImage)
+    if (imageError) clientErrors.image = imageError
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) {
       setFormError('Proveri označena polja.')
@@ -137,12 +175,23 @@ export default function LocationFormPage() {
     }
 
     setSaving(true)
+    let saved = null
     try {
-      const saved = isEdit
+      saved = isEdit
         ? await updateLocation(id, toPayload(form))
         : await createLocation(toPayload(form))
+      if (imageFile) await uploadLocationImage(saved.id, imageFile)
       navigate(`/locations/${saved.id}`)
     } catch (err) {
+      if (saved && !isEdit) {
+        // Lokacija je napravljena, ali slika nije prosla: nastavlja se na izmeni
+        const imageMsg = err.response?.data?.fields?.image || err.response?.data?.error
+        navigate(`/locations/${saved.id}/edit`, {
+          replace: true,
+          state: { message: `Lokacija je sačuvana, ali slika nije: ${imageMsg || 'server nije dostupan'}. Izaberi sliku ponovo.` },
+        })
+        return
+      }
       const data = err.response?.data
       if (data) {
         setErrors(data.fields || {})
@@ -242,11 +291,16 @@ export default function LocationFormPage() {
         <FieldError errors={errors} name="technique" />
       </div>
 
-      {/* Dok A5 (upload slika) nije gotov, slika se unosi kao link */}
       <div className="field">
-        <label htmlFor="image_url">Slika lokacije (link)</label>
-        <input id="image_url" name="image_url" value={form.image_url} onChange={onChange} placeholder="https://..." />
-        <FieldError errors={errors} name="image_url" />
+        <label htmlFor="image">
+          Slika lokacije {isEdit || currentImage ? '(izaberi samo ako menjaš sliku)' : ''}
+        </label>
+        {(imagePreview || currentImage) && (
+          <img className="image-preview" src={imagePreview || imageUrl(currentImage)} alt="Pregled slike lokacije" />
+        )}
+        <input id="image" type="file" accept={IMAGE_TYPES.join(',')} onChange={onImageChange} />
+        <span className="muted">JPG, PNG ili WEBP, najviše {MAX_IMAGE_MB} MB.</span>
+        <FieldError errors={errors} name="image" />
       </div>
 
       <div className="field">

@@ -6,21 +6,19 @@ GET    /api/locations/<id>         detalji lokacije (javno)
 POST   /api/locations              nova lokacija (samo uloga author)
 PUT    /api/locations/<id>         izmena (samo autor te lokacije)
 DELETE /api/locations/<id>         brisanje (samo autor te lokacije)
+POST   /api/locations/<id>/image   slika lokacije, fajl u polju "image" (samo autor te lokacije)
 """
-import re
-
 from flask import Blueprint, jsonify, request
 
 from app.extensions import db
 from app.models import FishSpecies, Location, location_fish
 from app.models.location import DIFFICULTIES, SEASONS, TIMES_OF_DAY, WATER_TYPES
 from app.routes.ratings import rating_summaries
+from app.services.image_service import delete_image, save_image
 from app.utils.auth import get_current_user, login_required, role_required
 from app.utils.errors import ApiError
 
 locations_bp = Blueprint("locations", __name__)
-
-URL_RE = re.compile(r"^https?://\S+$")
 
 # polje: (naziv za poruku, najveca duzina)
 TEXT_FIELDS = {
@@ -92,11 +90,7 @@ def _validate_location(data):
             errors["recommended_anglers"] = "Preporučeni broj ribolovaca mora biti od 1 do 100."
         clean["recommended_anglers"] = anglers
 
-    # Dok A5 (upload slika) nije gotov, slika se unosi kao link
-    image_url = str(data.get("image_url") or "").strip()
-    if image_url and (len(image_url) > 255 or not URL_RE.match(image_url)):
-        errors["image_url"] = "Slika mora biti ispravan link (http:// ili https://)."
-    clean["image_url"] = image_url or None
+    # Slika se ne salje ovde nego posebno: POST /api/locations/<id>/image
 
     for field in FLAG_FIELDS:
         value = data.get(field, False)
@@ -259,6 +253,23 @@ def delete_location(location_id):
     location = _get_location_or_404(location_id)
     _check_owner(location)
 
+    image_url = location.image_url
     db.session.delete(location)
     db.session.commit()
+    delete_image(image_url)
     return jsonify({"message": "Lokacija je obrisana."})
+
+
+@locations_bp.post("/<int:location_id>/image")
+@login_required
+def upload_location_image(location_id):
+    """Postavlja ili menja sliku lokacije. Fajl se salje kao multipart polje 'image'."""
+    location = _get_location_or_404(location_id)
+    _check_owner(location)
+
+    new_url = save_image(request.files.get("image"), folder="locations")
+    old_url = location.image_url
+    location.image_url = new_url
+    db.session.commit()
+    delete_image(old_url)
+    return jsonify({**location.to_dict(), **rating_summaries([location.id])[location.id]})

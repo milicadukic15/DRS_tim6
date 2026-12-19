@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { DIFFICULTIES, WATER_TYPES } from '../locationOptions'
+import { imageUrl } from '../utils/imageUrl'
 
 // C - Jovana: kartica lokacije u listi
 export default function LocationCard({ location }) {
   return (
     <Link to={`/locations/${location.id}`} className="location-card">
       {location.image_url ? (
-        <img src={location.image_url} alt={location.name} />
+        <img src={imageUrl(location.image_url)} alt={location.name} />
       ) : (
         <div className="no-image">Nema slike</div>
       )}

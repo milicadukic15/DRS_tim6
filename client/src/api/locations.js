@@ -18,6 +18,13 @@ export const updateLocation = (id, data) =>
 
 export const deleteLocation = (id) => api.delete(`/locations/${id}`).then((res) => res.data)
 
+// Slika lokacije se salje posebno, kao fajl (A5 servis za slike)
+export const uploadLocationImage = (id, file) => {
+  const formData = new FormData()
+  formData.append('image', file)
+  return api.post(`/locations/${id}/image`, formData).then((res) => res.data)
+}
+
 // C4: ocene i omiljene
 // stats: { avg_rating, ratings_count, favorites_count, my_rating, is_favorite }
 export const getLocationStats = (id) =>
