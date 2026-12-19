@@ -14,6 +14,7 @@ from flask import Blueprint, jsonify, request
 from app.extensions import db
 from app.models import FishSpecies, Location, location_fish
 from app.models.location import DIFFICULTIES, SEASONS, TIMES_OF_DAY, WATER_TYPES
+from app.routes.ratings import rating_summaries
 from app.utils.auth import get_current_user, login_required, role_required
 from app.utils.errors import ApiError
 
@@ -205,8 +206,9 @@ def list_locations():
     per_page = min(max(_parse_int_arg("per_page", 12), 1), MAX_PER_PAGE)
     result = query.paginate(page=page, per_page=per_page, error_out=False)
 
+    summaries = rating_summaries([loc.id for loc in result.items])
     return jsonify({
-        "items": [loc.to_dict() for loc in result.items],
+        "items": [{**loc.to_dict(), **summaries[loc.id]} for loc in result.items],
         "total": result.total,
         "page": result.page,
         "pages": result.pages,
@@ -216,7 +218,8 @@ def list_locations():
 
 @locations_bp.get("/<int:location_id>")
 def get_location(location_id):
-    return jsonify(_get_location_or_404(location_id).to_dict())
+    location = _get_location_or_404(location_id)
+    return jsonify({**location.to_dict(), **rating_summaries([location.id])[location.id]})
 
 
 @locations_bp.post("")

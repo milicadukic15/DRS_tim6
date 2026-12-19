@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { deleteLocation, getLocation } from '../api/locations'
+import RatingFavorite from '../components/RatingFavorite'
 import { useAuth } from '../context/AuthContext'
 import CommentsSection from '../components/CommentsSection'
 import { DIFFICULTIES, FLAGS, SEASONS, TIMES_OF_DAY, WATER_TYPES } from '../locationOptions'
@@ -108,7 +109,7 @@ export default function LocationDetailPage() {
         <p className="detail-text">{location.technique}</p>
       </section>
 
-      {/* C4 (Jovana): ocena i dugme za omiljene idu ovde */}
+      <RatingFavorite location={location} />
 
       {/* D6 (Anđela): <ForecastSection location={location} /> */}
       <section className="section" id="forecast">

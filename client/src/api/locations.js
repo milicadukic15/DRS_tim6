@@ -17,3 +17,18 @@ export const updateLocation = (id, data) =>
   api.put(`/locations/${id}`, data).then((res) => res.data)
 
 export const deleteLocation = (id) => api.delete(`/locations/${id}`).then((res) => res.data)
+
+// C4: ocene i omiljene
+// stats: { avg_rating, ratings_count, favorites_count, my_rating, is_favorite }
+export const getLocationStats = (id) =>
+  api.get(`/locations/${id}/stats`).then((res) => res.data)
+
+export const rateLocation = (id, value) =>
+  api.put(`/locations/${id}/rating`, { value }).then((res) => res.data)
+
+export const addFavorite = (id) => api.post(`/locations/${id}/favorite`).then((res) => res.data)
+
+export const removeFavorite = (id) =>
+  api.delete(`/locations/${id}/favorite`).then((res) => res.data)
+
+export const getMyFavorites = () => api.get('/locations/favorites').then((res) => res.data)
